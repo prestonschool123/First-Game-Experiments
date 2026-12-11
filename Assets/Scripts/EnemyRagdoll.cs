@@ -19,31 +19,24 @@ public class EnemyRagdoll : MonoBehaviour
         mainRigidbody = GetComponent<Rigidbody>();
         mainCollider = GetComponent<Collider>();
 
-        // Find all ragdoll physics components.
-        Rigidbody[] allBodies = GetComponentsInChildren<Rigidbody>(true);
-        Collider[] allColliders = GetComponentsInChildren<Collider>(true);
+        ragdollBodies = GetComponentsInChildren<Rigidbody>(true);
+        ragdollColliders = GetComponentsInChildren<Collider>(true);
 
-        // Exclude the main enemy Rigidbody and collider.
-        ragdollBodies = System.Array.FindAll(
-            allBodies, rb => rb != mainRigidbody
-        );
-
-        ragdollColliders = System.Array.FindAll(
-            allColliders, col => col != mainCollider
-        );
-
-        Debug.Log("Enemy ragdoll found " + ragdollBodies.Length + " bone Rigidbodies.");
-        Debug.Log("Enemy ragdoll found " + ragdollColliders.Length + " bone Colliders.");
-
-        // Disable ragdoll physics while alive.
+        // Keep bone physics disabled while alive.
         foreach (Rigidbody rb in ragdollBodies)
         {
+            if (rb == mainRigidbody)
+                continue;
+
             rb.isKinematic = true;
             rb.useGravity = false;
         }
 
         foreach (Collider col in ragdollColliders)
         {
+            if (col == mainCollider)
+                continue;
+
             col.enabled = false;
         }
     }
@@ -55,15 +48,15 @@ public class EnemyRagdoll : MonoBehaviour
 
         isRagdoll = true;
 
-        Debug.Log("Activating enemy ragdoll!");
-
-        // Stop the walking animation.
+        // Stop animation.
         if (animator != null)
             animator.enabled = false;
-        else
-            Debug.LogWarning("Enemy ragdoll could not find an Animator!");
 
-        // Stop the main enemy physics.
+        // Disable the main enemy collider.
+        if (mainCollider != null)
+            mainCollider.enabled = false;
+
+        // Stop the main Rigidbody.
         if (mainRigidbody != null)
         {
             mainRigidbody.velocity = Vector3.zero;
@@ -71,24 +64,24 @@ public class EnemyRagdoll : MonoBehaviour
             mainRigidbody.isKinematic = true;
         }
 
-        // Enable the ragdoll colliders.
-        foreach (Collider col in ragdollColliders)
-        {
-            col.enabled = true;
-        }
-
-        // Enable physics on all character bones.
+        // Activate every ragdoll bone.
         foreach (Rigidbody rb in ragdollBodies)
         {
+            if (rb == mainRigidbody)
+                continue;
+
             rb.isKinematic = false;
             rb.useGravity = true;
             rb.WakeUp();
         }
 
-        // Disable the original capsule collider last.
-        if (mainCollider != null)
-            mainCollider.enabled = false;
+        // Enable all ragdoll colliders.
+        foreach (Collider col in ragdollColliders)
+        {
+            if (col == mainCollider)
+                continue;
 
-        Debug.Log("Enemy ragdoll activated with " + ragdollBodies.Length + " bodies.");
+            col.enabled = true;
+        }
     }
 }

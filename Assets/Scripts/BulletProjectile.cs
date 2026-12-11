@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿
 using UnityEngine;
 
 public class BulletProjectile : MonoBehaviour
@@ -25,25 +24,13 @@ public class BulletProjectile : MonoBehaviour
     {
         Debug.Log("Bullet hit: " + collision.gameObject.name);
 
-        if (collision.collider.GetComponentInParent<EnemyHealth>() != null)
-        {
-            if (HitMarkerUI.Instance != null)
-                HitMarkerUI.Instance.ShowHitMarker();
-        }
-
         EnemyHealth enemyHealth =
-            collision.gameObject.GetComponent<EnemyHealth>();
+            collision.collider.GetComponentInParent<EnemyHealth>();
 
         if (enemyHealth != null)
         {
-            // Stop the bullet from transferring momentum to the enemy.
-            Rigidbody enemyRb = collision.gameObject.GetComponent<Rigidbody>();
-
-            if (enemyRb != null)
-            {
-                enemyRb.velocity = Vector3.zero;
-                enemyRb.angularVelocity = Vector3.zero;
-            }
+            if (HitMarkerUI.Instance != null)
+                HitMarkerUI.Instance.ShowHitMarker();
 
             enemyHealth.TakeDamage(damage);
         }

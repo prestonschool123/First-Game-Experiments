@@ -40,16 +40,12 @@ public class EnemyHealth : MonoBehaviour
         hasBeenDamaged = true;
 
         if (healthBar != null)
-        {
             healthBar.value = currentHealth;
-        }
 
         UpdateHealthBarVisibility();
 
         if (currentHealth <= 0f)
-        {
             Die();
-        }
     }
 
     public void SetBeingLookedAt(bool lookedAt)
